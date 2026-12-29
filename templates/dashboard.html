@@ -1,0 +1,59 @@
+{% extends "index.html" %} {% block content %}
+<h2 class="mb-4">Analytics Dashboard</h2>
+<div class="row row-cols-2 row-cols-lg-5 g-3 mb-4">
+  {% for label, value, color in [ ('Products', stats.products, 'primary'),
+  ('Total Units', stats.units, 'info'), ('Stock Value',
+  '₹{:,.0f}'.format(stats.value), 'success'), ('Low Stock', stats.low,
+  'warning'), ('Out of Stock', stats.out, 'danger')] %}
+  <div class="col">
+    <div class="card text-bg-{{ color }} h-100 shadow-sm">
+      <div class="card-body">
+        <div class="small">{{ label }}</div>
+        <div class="fs-3 fw-bold">{{ value }}</div>
+      </div>
+    </div>
+  </div>
+  {% endfor %}
+</div>
+
+<div class="row g-4">
+  <div class="col-lg-7">
+    <div class="card border-0 shadow-sm">
+      <div class="card-header bg-white fw-bold">Stock Value by Category</div>
+      <div class="card-body">
+        {% for c in categories %} {% set percent = (c.value / stats.value * 100)
+        if stats.value else 0 %}
+        <div class="d-flex justify-content-between">
+          <span>{{ c.category }} ({{ c.count }})</span>
+          <span>₹{{ '{:,.0f}'.format(c.value) }}</span>
+        </div>
+        <div class="progress mb-3">
+          <div class="progress-bar" style="width: {{ percent }}%">
+            {{ percent|round|int }}%
+          </div>
+        </div>
+        {% else %}
+        <p class="text-muted">No data yet.</p>
+        {% endfor %}
+      </div>
+    </div>
+  </div>
+  <div class="col-lg-5">
+    <div class="card border-0 shadow-sm">
+      <div class="card-header bg-white fw-bold">
+        Top 5 Products by Stock Value
+      </div>
+      <ul class="list-group list-group-flush">
+        {% for p in top %}
+        <li class="list-group-item d-flex justify-content-between">
+          {{ p.name }}
+          <span class="badge text-bg-success"
+            >₹{{ '{:,.0f}'.format(p.value) }}</span
+          >
+        </li>
+        {% endfor %}
+      </ul>
+    </div>
+  </div>
+</div>
+{% endblock %}
